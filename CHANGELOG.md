@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.90.0
+
+- Match the separately installed `pi-subagents@0.90.0` engine. Its RPC bridge
+  is unchanged from 0.88.1. New session-file fields are not used to read child
+  history. Review [retention and sharing cautions](docs/upstream-0.90.0.md).
+
+- Keep `subagent` tool cards and their host fallback outside collapsed activity
+  on Pi Web 1.202611.4+. Older hosts retain normal grouping. No engine change.
+
 ## 0.88.1 — 2026-11-15
 
 - Redesign the panel as a reported-window fleet/inspector with safe unique-root

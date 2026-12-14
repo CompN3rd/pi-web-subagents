@@ -103,10 +103,14 @@ function child(value: ToolResult, content: PanelContent): TemplateResult {
 export function toolRenderers(wrap: (body: () => TemplateResult) => TemplateResult, content = englishContent): TranscriptRendererContribution[] {
   return [{ id: "subagent-tool", target: "tool", resolve(name, next) {
     if (name !== "subagent") return next();
-    return { render(input) {
-      const body = toolBody(input, content);
-      return body ? wrap(body) : undefined;
-    } };
+    return {
+      // Pi Web 1.202611.4+ keeps delegation visible even when activity is collapsed.
+      placement: "standalone" as const,
+      render(input) {
+        const body = toolBody(input, content);
+        return body ? wrap(body) : undefined;
+      },
+    };
   } }];
 }
 export function toolBody(input: TranscriptToolRendererInput, content = englishContent): (() => TemplateResult) | undefined {

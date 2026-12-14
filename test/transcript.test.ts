@@ -28,8 +28,24 @@ test("C1: exact fixed tool resolver delegates renamed waits/unknown tools; fallb
   }
   assert.equal(delegated, 6);
   const renderer = contribution.resolve("subagent", () => { throw new Error("should not delegate"); })!;
+  assert.ok("placement" in renderer && renderer.placement === "standalone");
   assert.equal(renderer.render({ ...toolFixture(), entry: { toolName: "subagent", status: "success", details: { unrecognized: true } } }), undefined);
   assert.ok(renderer.render(toolFixture()));
+});
+
+test("0.90.0: additive session files stay outside progress and workflow card projections", () => {
+  const sessionFile = "/private/child.jsonl";
+  const details = parseToolDetails({
+    mode: "workflow", results: [],
+    progress: [{ agent: "reviewer", status: "running", sessionFile }],
+    workflowChildren: {
+      version: 1, parentToolCallId: "parent", workflowRunId: "workflow", inventoryComplete: true,
+      workflowState: "running", children: [{ childId: "child", state: "running", sessionFile }],
+    },
+  });
+  assert.equal(details?.progress?.[0]?.agent, "reviewer");
+  assert.equal(details?.workflowChildren?.children[0]?.childId, "child");
+  assert.ok(!JSON.stringify(details).includes(sessionFile));
 });
 
 test("C1/A12: supported single, parallel, chain, workflow and management payloads retain supplied grouping/facts", () => {

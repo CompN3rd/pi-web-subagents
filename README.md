@@ -4,11 +4,25 @@ Browser-native controls for a **separately installed** `pi-subagents` extension 
 `@jmfederico/pi-web`. This package does not register another subagent tool, copy
 the execution engine, or replace Pi Web's tracked subsessions.
 
+## 0.90.0: visible delegations
+
+On Pi Web 1.202611.4+, collapsing chat activity leaves `subagent` calls visible,
+including progress, results and the host fallback for unsupported payloads.
+Pi Web selects placement by tool name, so this also includes management calls.
+Wait tools and other tools keep their usual grouping. Older hosts ignore the
+placement hint. These cards show transcript history; use **Open Subagents**
+for live status and controls.
+
 ## Release status
 
-Adapter **0.88.1** maps exactly to separately installed
-**`pi-subagents@0.88.1`**, targeting PI WEB 1.202611.1 and plugin API v5.
-Validation includes **195 tests on Node 24.20.0**, Chromium regression coverage,
+Adapter **0.90.0** maps exactly to separately installed **`pi-subagents@0.90.0`**.
+The build target remains Pi Web 1.202611.1 (API v5). Validation for this version
+is local only, not a live engine or host test. Review the [engine comparison](docs/upstream-0.90.0.md)
+before upgrading: the engine now cleans up eligible completed workflows after
+30 days and supports disabling session sharing. This adapter does not install
+or configure the engine or open child session files from progress updates.
+
+Historical **0.88.1** validation included 195 tests, Chromium regression coverage,
 and live control testing on PI WEB **1.202611.2** with Pi **1.5.2** and the
 unmodified 0.88.1 engine. Independent reviews found no concrete adapter blockers.
 These are **public-API parity improvements, not full upstream feature parity**.
@@ -83,7 +97,7 @@ build or tests.
 | Execution engine (separate installation) | Exact `pi-subagents` version/integrity in [`upstream-lock.json`](upstream-lock.json) |
 | Web host | `@jmfederico/pi-web@1.202611.1` |
 | Host plugin APIs | Browser 5 / server 5; stylesheet integration v1 |
-| Node | 24 or newer; 0.88.1 validation used 24.20.0 on Windows |
+| Node | 24 or newer |
 
 `upstream-lock.json` records the exact upstream npm tarball and SHA-512 integrity.
 It identifies release inputs, not a runtime attestation of the active daemon or
@@ -235,7 +249,7 @@ resizing and mobile containment, not every pinning/preference combination.
 
 The browser/server adapter cannot select the SDK used by the already-installed
 execution engine. Upstream **0.79.1 released the embedded-host SDK discovery fix**
-(PR #2947); it is included in the pinned 0.88.1 engine target.
+(PR #2947); it is included in the pinned 0.90.0 engine target.
 This standalone repository contains no engine patch. Keep any existing override
 until the installed engine is upgraded and real foreground/detached lifecycles
 pass without it; a package mapping is not runtime validation.
@@ -262,7 +276,7 @@ npm test
 npm run build
 npm run pack:release
 # Use the validated filename printed by pack:release:
-npm run verify:release -- --tarball artifacts/compn3rd-pi-web-subagents-0.88.1.tgz
+npm run verify:release -- --tarball artifacts/compn3rd-pi-web-subagents-0.90.0.tgz
 ```
 
 The browser is bundled with its dependencies into `dist/browser/index.js`.
@@ -277,6 +291,20 @@ it does not execute or install those bytes. Neither substitutes for a packed
 adapter test against the real host and engine.
 
 ## Validation boundaries
+
+For a local transcript regression and desktop/narrow screenshots, use a Pi Web
+Git clone containing `57a48a4b` (default `../pi-web`), Playwright and Chromium:
+
+```sh
+PI_WEB_SOURCE=../pi-web PI_WEB_SMOKE_PLAYWRIGHT_ROOT=/path/to/node_modules/playwright \
+  node test/smoke/transcript-browser.mjs artifacts/transcript
+```
+
+Set `PI_WEB_SMOKE_BROWSER_EXECUTABLE` if Chromium is installed separately.
+This bundles the plugin from source with the pinned host's renderer selection,
+chat grouping and transcript CSS. Synthetic calls check collapsed activity,
+standalone progress, management cards, fallback placement and horizontal fit.
+The page shell and fallback markup are fixtures, not a live ChatView or daemon.
 
 The opt-in `test/smoke/pi-web-adapter-browser.mjs` harness derives from the
 reviewed nested source. Build this adapter, set `PI_WEB_SMOKE_PLAYWRIGHT_ROOT` to a separately installed Playwright package
